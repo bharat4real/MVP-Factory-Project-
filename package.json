@@ -1,0 +1,21 @@
+{
+  "name": "mvp-factory-template",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Zero-cost, CPU-friendly MVP factory for offline-first PWAs and HTML5 games with automated unit tests, Playwright mobile smoke tests, and GitHub Pages deployment.",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "new": "node scripts/new-mvp.mjs",
+    "build": "node scripts/build-pages.mjs",
+    "serve": "node scripts/serve-dist.mjs",
+    "test:unit": "node --test tests/unit/*.test.js",
+    "test:e2e": "playwright test",
+    "test": "npm run test:unit && npm run build && npm run test:e2e"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0"
+  }
+}
