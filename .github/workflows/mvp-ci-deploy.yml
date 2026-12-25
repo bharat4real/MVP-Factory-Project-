@@ -37,7 +37,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-          
       - name: Install Playwright (no heavy extras)
         run: |
           if [ -f package-lock.json ]; then
@@ -51,8 +50,8 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('package.json') }}
-      - name: Install Chromium for mobile viewport testing
-        run: npx playwright install --with-deps chromium
+      - name: Install Chromium and WebKit for mobile viewport testing
+        run: npx playwright install --with-deps chromium webkit
       - name: Build static portal & copy MVPs into dist/
         run: npm run build
       - name: Run mobile viewport smoke tests (Pixel 7 & iPhone 14)
