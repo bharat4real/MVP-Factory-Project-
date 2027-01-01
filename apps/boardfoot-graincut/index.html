@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BoardFoot / GrainCut</title>
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <meta name="theme-color" content="#7a421d" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="topbar">
+        <div class="brand">
+          <h1>BoardFoot / GrainCut</h1>
+          <small>Sawmill BF &amp; 1D Cut Optimizer</small>
+        </div>
+        <div class="stats">
+          <span class="pill" id="header-bf">0.00 BF</span>
+          <span class="pill accent" id="header-cost">$0.00</span>
+        </div>
+      </header>
+
+      <section class="hero-card" aria-label="Hardwood lumber stack illustration">
+        <svg class="hero-svg" viewBox="0 0 560 116" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
+          <rect width="560" height="116" fill="#3b2619" />
+          <rect x="0" y="92" width="560" height="24" fill="#2a1a11" />
+          <!-- Rough plank stack -->
+          <rect x="30" y="64" width="500" height="28" rx="4" fill="#c99559" stroke="#2a1a11" stroke-width="2" />
+          <path d="M40 74 Q160 69 300 76 T520 72" fill="none" stroke="#8f5d2c" stroke-width="2" opacity="0.65" />
+          <path d="M40 84 Q200 88 380 81 T520 85" fill="none" stroke="#8f5d2c" stroke-width="1.5" opacity="0.5" />
+          <!-- Top plank with live cut accents -->
+          <rect x="52" y="34" width="456" height="28" rx="4" fill="#9c6035" stroke="#2a1a11" stroke-width="2" />
+          <path d="M62 44 Q180 49 320 42 T498 46" fill="none" stroke="#613719" stroke-width="2" opacity="0.6" />
+          <rect x="206" y="34" width="4" height="28" fill="#1d130d" />
+          <rect x="348" y="34" width="4" height="28" fill="#1d130d" />
+          <!-- Tape measure stripe -->
+          <rect x="52" y="14" width="456" height="12" rx="3" fill="#e8b84b" stroke="#2a1a11" stroke-width="1.5" />
+          <g stroke="#2a1a11" stroke-width="1.5">
+            <line x1="90" y1="14" x2="90" y2="21" />
+            <line x1="128" y1="14" x2="128" y2="24" />
+            <line x1="166" y1="14" x2="166" y2="21" />
+            <line x1="204" y1="14" x2="204" y2="25" />
+            <line x1="242" y1="14" x2="242" y2="21" />
+            <line x1="280" y1="14" x2="280" y2="25" />
+            <line x1="318" y1="14" x2="318" y2="21" />
+            <line x1="356" y1="14" x2="356" y2="25" />
+            <line x1="394" y1="14" x2="394" y2="21" />
+            <line x1="432" y1="14" x2="432" y2="25" />
+            <line x1="470" y1="14" x2="470" y2="21" />
+          </g>
+        </svg>
+        <div class="hero-strip">
+          <strong id="hero-project">Walnut Side Table</strong>
+          <span id="hero-summary">BF = T" × W" × L' ÷ 12</span>
+        </div>
+      </section>
+
+      <nav class="tabs" role="tablist" aria-label="Workspace views">
+        <button type="button" class="tab active" id="tab-calc" role="tab" aria-selected="true" aria-controls="panel-calc">Calc</button>
+        <button type="button" class="tab" id="tab-cuts" role="tab" aria-selected="false" aria-controls="panel-cuts">Cut List (<span id="cuts-count">0</span>)</button>
+        <button type="button" class="tab" id="tab-tally" role="tab" aria-selected="false" aria-controls="panel-tally">Tally (<span id="tally-count">0</span>)</button>
+      </nav>
+
+      <div id="feedback-box" class="toast hidden" role="status" aria-live="polite"></div>
+
+      <!-- TAB 1: Board Foot Calculator -->
+      <section id="panel-calc" role="tabpanel" aria-labelledby="tab-calc">
+        <div class="readout-card" aria-live="polite">
+          <div class="readout-grid">
+            <div>
+              <span class="readout-label">Total Needed (+Waste)</span>
+              <span class="readout-value" id="calc-total-bf">0.00 BF</span>
+            </div>
+            <div>
+              <span class="readout-label">Sawmill Estimate</span>
+              <span class="readout-value cost" id="calc-total-cost">$0.00</span>
+            </div>
+          </div>
+          <div class="readout-sub">
+            <span>Raw: <strong id="calc-raw-bf">0.00 BF</strong></span>
+            <span>Waste: <strong id="calc-waste-bf">0.00 BF</strong></span>
+            <span>Linear: <strong id="calc-lin-ft">0.0 ft</strong></span>
+            <span>Per board: <strong id="calc-per-board">0.00 BF</strong></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Species &amp; Rough Quarter</h2>
+          <div class="chip-row" id="species-chips" aria-label="Hardwood species"></div>
+          <div class="chip-row" id="quarter-chips" aria-label="Rough thickness in quarters"></div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="calc-thickness">Thickness (in)</label>
+              <input id="calc-thickness" type="number" inputmode="decimal" min="0" step="0.125" />
+            </div>
+            <div class="field">
+              <label for="calc-width">Width (in)</label>
+              <input id="calc-width" type="number" inputmode="decimal" min="0" step="0.25" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="calc-length-ft">Length (ft)</label>
+              <input id="calc-length-ft" type="number" inputmode="decimal" min="0" step="1" />
+            </div>
+            <div class="field">
+              <label for="calc-length-in">Extra (in)</label>
+              <input id="calc-length-in" type="number" inputmode="decimal" min="0" step="0.5" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="calc-price">Price ($ / BF)</label>
+              <input id="calc-price" type="number" inputmode="decimal" min="0" step="0.25" />
+            </div>
+            <div class="field">
+              <label for="calc-qty">Boards (Qty)</label>
+              <div class="stepper">
+                <button type="button" class="step-btn" id="calc-qty-dec" aria-label="Decrease board quantity">−</button>
+                <input id="calc-qty" type="number" inputmode="numeric" min="1" step="1" />
+                <button type="button" class="step-btn" id="calc-qty-inc" aria-label="Increase board quantity">+</button>
+              </div>
+            </div>
+          </div>
+
+          <h2 class="card-title" style="margin-top: 4px;">Milling Waste Allowance (Jointing / Planing)</h2>
+          <div class="chip-row" id="waste-chips" aria-label="Waste allowance percent"></div>
+
+          <button type="button" class="btn-primary" id="add-tally-btn">+ Add to Lumber Yard Tally</button>
+        </div>
+      </section>
+
+      <!-- TAB 2: 1D Cut-List Optimizer -->
+      <section id="panel-cuts" role="tabpanel" aria-labelledby="tab-cuts" class="hidden">
+        <div class="card">
+          <h2 class="card-title">Stock Board &amp; Saw Blade Kerf</h2>
+          <div class="chip-row" id="stock-chips" aria-label="Stock board length presets"></div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="cut-stock-in">Stock Length (in)</label>
+              <input id="cut-stock-in" type="number" inputmode="decimal" min="1" step="1" />
+            </div>
+            <div class="field">
+              <label for="cut-trim-in">End Trim (in / end)</label>
+              <input id="cut-trim-in" type="number" inputmode="decimal" min="0" step="0.25" />
+            </div>
+          </div>
+
+          <h2 class="card-title">Blade Kerf</h2>
+          <div class="chip-row" id="kerf-chips" aria-label="Saw blade kerf thickness"></div>
+        </div>
+
+        <div class="readout-card" id="cut-summary-card" aria-live="polite">
+          <div class="readout-grid">
+            <div>
+              <span class="readout-label">Stock Boards Needed</span>
+              <span class="readout-value" id="cut-boards-needed">0</span>
+            </div>
+            <div>
+              <span class="readout-label">Material Yield</span>
+              <span class="readout-value cost" id="cut-yield-pct">0.0%</span>
+            </div>
+          </div>
+          <div class="readout-sub">
+            <span>Parts: <strong id="cut-parts-in">0"</strong></span>
+            <span>Kerf: <strong id="cut-kerf-in">0"</strong></span>
+            <span>Trim: <strong id="cut-trim-total">0"</strong></span>
+            <span>Scrap: <strong id="cut-scrap-in">0"</strong></span>
+          </div>
+        </div>
+
+        <div id="oversized-alert" class="toast danger hidden" role="alert"></div>
+
+        <div class="card">
+          <h2 class="card-title">Visual 1D Cut Plan</h2>
+          <div id="cut-diagrams"></div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Add Cut Part</h2>
+          <form id="add-part-form">
+            <div class="field" style="margin-bottom: 10px;">
+              <label for="part-label">Part Label</label>
+              <input id="part-label" type="text" placeholder="e.g., Table Leg" maxlength="40" />
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="part-length">Length (in)</label>
+                <input id="part-length" type="number" inputmode="decimal" min="0.25" step="0.125" placeholder="28" required />
+              </div>
+              <div class="field">
+                <label for="part-qty">Qty</label>
+                <div class="stepper">
+                  <button type="button" class="step-btn" id="part-qty-dec" aria-label="Decrease part quantity">−</button>
+                  <input id="part-qty" type="number" inputmode="numeric" min="1" step="1" value="1" required />
+                  <button type="button" class="step-btn" id="part-qty-inc" aria-label="Increase part quantity">+</button>
+                </div>
+              </div>
+            </div>
+            <button type="submit" class="btn-primary">+ Add Part to Optimizer</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Cut List Parts</h2>
+          <div id="parts-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: Offline Lumber Yard Tally / BOM -->
+      <section id="panel-tally" role="tabpanel" aria-labelledby="tab-tally" class="hidden">
+        <div class="readout-card">
+          <div class="readout-grid">
+            <div>
+              <span class="readout-label">Project Board Feet</span>
+              <span class="readout-value" id="tally-total-bf">0.00 BF</span>
+            </div>
+            <div>
+              <span class="readout-label">Estimated Total</span>
+              <span class="readout-value cost" id="tally-total-cost">$0.00</span>
+            </div>
+          </div>
+          <div class="readout-sub">
+            <span>Boards: <strong id="tally-total-boards">0</strong></span>
+            <span>Raw: <strong id="tally-raw-bf">0.00 BF</strong></span>
+            <span>Waste: <strong id="tally-waste-bf">0.00 BF</strong></span>
+            <span>Avg: <strong id="tally-avg-price">$0.00/BF</strong></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="field" style="margin-bottom: 12px;">
+            <label for="project-name-input">Project Name</label>
+            <input id="project-name-input" type="text" maxlength="60" placeholder="e.g., Dining Table" />
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn-primary" id="copy-list-btn">Copy Yard List</button>
+            <button type="button" class="btn-secondary btn-danger" id="clear-tally-btn">Clear Tally</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Saved Rough Lumber Boards</h2>
+          <div id="tally-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <dialog class="confirm-dialog" id="clear-dialog" aria-labelledby="clear-dialog-title">
+      <h2 id="clear-dialog-title">Clear Lumber Tally?</h2>
+      <p>This removes all saved boards from your project tally. Your cut list parts will stay saved.</p>
+      <div class="btn-row">
+        <button type="button" class="btn-secondary" id="clear-cancel-btn">Cancel</button>
+        <button type="button" class="btn-primary btn-danger" id="clear-confirm-btn">Clear All</button>
+      </div>
+    </dialog>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
