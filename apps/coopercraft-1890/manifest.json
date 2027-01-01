@@ -1,0 +1,18 @@
+{
+  "name": "CooperCraft 1890: Oak Barrel",
+  "short_name": "CooperCraft",
+  "description": "Tactile 1890s white oak barrel coopering simulation. Toast staves, winch tight, and hammer iron hoops. Zero ads, offline-first.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#231912",
+  "theme_color": "#7a4424",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CooperCraft 1890: Oak Barrel</title>
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <meta name="theme-color" content="#7a4424" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="topbar">
+        <div class="brand">
+          <h1>CooperCraft 1890</h1>
+          <small id="commission-subtitle">Kentucky Bourbon Cask</small>
+        </div>
+        <div class="stats">
+          <span class="pill" id="florins-pill" aria-label="Guild florins">25 fl</span>
+          <span class="pill" id="barrels-pill" aria-label="Completed barrels">0 casks</span>
+          <button type="button" class="pill pill-btn" id="audio-toggle" aria-pressed="false">Sound: Off</button>
+          <button type="button" class="pill pill-btn" id="theme-toggle" aria-label="Toggle color theme">Theme</button>
+        </div>
+      </header>
+
+      <nav class="tabs" role="tablist" aria-label="Cooperage sections">
+        <button type="button" class="tab active" id="tab-workshop" role="tab" aria-selected="true" aria-controls="panel-workshop">Workshop</button>
+        <button type="button" class="tab" id="tab-commissions" role="tab" aria-selected="false" aria-controls="panel-commissions" tabindex="-1">Orders (<span id="orders-count">0/12</span>)</button>
+        <button type="button" class="tab" id="tab-tools" role="tab" aria-selected="false" aria-controls="panel-tools" tabindex="-1">Tools &amp; Shelf</button>
+      </nav>
+
+      <section id="panel-workshop" role="tabpanel" aria-labelledby="tab-workshop">
+        <div class="canvas-card">
+          <canvas id="workshop-canvas" width="520" height="260" aria-label="Interactive 1890s barrel cooperage workbench"></canvas>
+          <div class="stage-strip">
+            <strong id="stage-title">1. Raise White Oak Staves</strong>
+            <span id="stage-metric">0 / 18 staves</span>
+          </div>
+          <div class="step-dots" id="step-dots" aria-label="Coopering stages"></div>
+        </div>
+
+        <div id="status-toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+        <section class="card controls-card" aria-label="Bench controls">
+          <p class="bench-note" id="bench-note"></p>
+
+          <!-- Stage 1: Staves -->
+          <div id="ctrl-staves" class="stage-controls">
+            <div class="btn-row">
+              <button type="button" class="btn-primary" id="btn-place-one">Set 1 Oak Stave</button>
+              <button type="button" class="btn-secondary" id="btn-place-batch">Set 6 Staves</button>
+            </div>
+          </div>
+
+          <!-- Stage 2: Toast & Steam -->
+          <div id="ctrl-toast" class="stage-controls hidden">
+            <div class="meter-wrap">
+              <div class="meter-head">
+                <span>Char Level: <strong id="toast-pct">0%</strong></span>
+                <span id="toast-target-label">Target: Heavy #4 Char (76–96%)</span>
+              </div>
+              <div class="meter-track">
+                <div class="meter-band" id="toast-band"></div>
+                <div class="meter-fill fire" id="toast-fill"></div>
+              </div>
+              <small class="aroma-note" id="aroma-note">Raise staves over the oak-chip brazier.</small>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn-primary" id="btn-stoke-fire">Stoke Oak Fire (+10%)</button>
+              <button type="button" class="btn-secondary" id="btn-finish-toast">Move to Windlass</button>
+            </div>
+          </div>
+
+          <!-- Stage 3: Winch -->
+          <div id="ctrl-winch" class="stage-controls hidden">
+            <div class="meter-wrap">
+              <div class="meter-head">
+                <span>Stave Draw: <strong id="winch-pct">0%</strong></span>
+                <span>Cable Tension: <strong id="tension-pct">0%</strong></span>
+              </div>
+              <div class="meter-track">
+                <div class="meter-fill oak" id="winch-fill"></div>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn-primary" id="btn-crank-winch">Crank Steel Windlass</button>
+              <button type="button" class="btn-secondary" id="btn-ease-tension">Ease Cable</button>
+            </div>
+          </div>
+
+          <!-- Stage 4: Iron Hoops -->
+          <div id="ctrl-hoops" class="stage-controls hidden">
+            <div class="meter-wrap">
+              <div class="meter-head">
+                <span id="hoop-label">Hoop 1 of 4</span>
+                <strong id="hoop-pct">0%</strong>
+              </div>
+              <div class="meter-track">
+                <div class="meter-fill iron" id="hoop-fill"></div>
+              </div>
+            </div>
+            <button type="button" class="btn-primary" id="btn-drive-hoop">Hammer Iron Hoop</button>
+          </div>
+
+          <!-- Stage 5: Croze & Heads -->
+          <div id="ctrl-croze" class="stage-controls hidden">
+            <div class="meter-wrap">
+              <div class="meter-head">
+                <span>Croze Groove &amp; Oak Heads</span>
+                <strong id="croze-pct">0%</strong>
+              </div>
+              <div class="meter-track">
+                <div class="meter-fill oak" id="croze-fill"></div>
+              </div>
+            </div>
+            <button type="button" class="btn-primary" id="btn-plane-croze">Plane Croze &amp; Seat Heads</button>
+          </div>
+
+          <!-- Stage 6: Water Seal Test -->
+          <div id="ctrl-test" class="stage-controls hidden">
+            <p class="test-prompt">Fill the finished oak cask with spring water to inspect every stave seam and croze joint.</p>
+            <button type="button" class="btn-primary" id="btn-water-test">Fill &amp; Run Water Seal Test</button>
+          </div>
+
+          <!-- Stage 7: Complete -->
+          <div id="ctrl-complete" class="stage-controls hidden">
+            <div class="complete-summary" id="complete-summary"></div>
+            <div class="btn-row">
+              <button type="button" class="btn-primary" id="btn-next-order">Next Commission</button>
+              <button type="button" class="btn-secondary" id="btn-repeat-order">Cooper Another</button>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <section id="panel-commissions" class="card hidden" role="tabpanel" aria-labelledby="tab-commissions">
+        <h2 class="section-heading">1890 Guild Commissions</h2>
+        <p class="section-sub">Select any historical cask to begin crafting on your workbench.</p>
+        <div id="commissions-list" class="stack-list"></div>
+      </section>
+
+      <section id="panel-tools" class="card hidden" role="tabpanel" aria-labelledby="tab-tools">
+        <h2 class="section-heading">Antique Cooper's Tools</h2>
+        <p class="section-sub">Invest Guild Florins into heirloom hand tools.</p>
+        <div id="tools-list" class="stack-list"></div>
+
+        <h2 class="section-heading gallery-heading">Finished Cask Gallery</h2>
+        <div id="gallery-list" class="stack-list"></div>
+      </section>
+    </main>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
